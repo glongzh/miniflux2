@@ -53,13 +53,16 @@ function openNewTab(url) {
  * @param {boolean} evenIfOnScreen
  */
 function scrollPageTo(element, evenIfOnScreen) {
+    const headerElement = document.querySelector(".header");
+    const headerOffset = (headerElement ? headerElement.offsetHeight : 0) + 12;
     const windowScrollPosition = window.scrollY;
     const windowHeight = document.documentElement.clientHeight;
-    const viewportPosition = windowScrollPosition + windowHeight;
+    const viewportTop = windowScrollPosition + headerOffset;
+    const viewportBottom = windowScrollPosition + windowHeight;
     const itemBottomPosition = element.offsetTop + element.offsetHeight;
 
-    if (evenIfOnScreen || viewportPosition - itemBottomPosition < 0 || viewportPosition - element.offsetTop > windowHeight) {
-        window.scrollTo(0, element.offsetTop - 10);
+    if (evenIfOnScreen || itemBottomPosition > viewportBottom || element.offsetTop < viewportTop) {
+        window.scrollTo(0, Math.max(0, element.offsetTop - headerOffset));
     }
 }
 
@@ -260,8 +263,8 @@ function showToastNotification(iconType, notificationMessage) {
 
     const toastElementWrapper = document.createElement("div");
     toastElementWrapper.id = "toast-wrapper";
-    toastElementWrapper.setAttribute("role", "alert");
-    toastElementWrapper.setAttribute("aria-live", "assertive");
+    toastElementWrapper.setAttribute("role", "status");
+    toastElementWrapper.setAttribute("aria-live", "polite");
     toastElementWrapper.setAttribute("aria-atomic", "true");
     toastElementWrapper.appendChild(toastMsgElement);
     toastElementWrapper.addEventListener("animationend", () => {
@@ -475,85 +478,188 @@ async function handleEntryShareAction() {
 }
 
 /**
- * Toggle the ARIA attributes on the main menu based on the viewport width.
- */
-function toggleAriaAttributesOnMainMenu() {
-    const logoElement = document.querySelector(".logo");
-    const homePageLinkElement = document.querySelector(".logo > a");
-
-    if (!logoElement || !homePageLinkElement) return;
-
-    const isMobile = document.documentElement.clientWidth < 650;
-
-    if (isMobile) {
-        const navMenuElement = document.getElementById("header-menu");
-        const isExpanded = navMenuElement?.classList.contains("js-menu-show") ?? false;
-        const toggleButtonLabel = logoElement.getAttribute("data-toggle-button-label");
-
-        // Set mobile menu button attributes
-        Object.assign(logoElement, {
-            role: "button",
-            tabIndex: 0,
-            ariaLabel: toggleButtonLabel,
-            ariaExpanded: isExpanded.toString()
-        });
-        homePageLinkElement.tabIndex = -1;
-    } else {
-        // Remove mobile menu button attributes
-        ["role", "tabindex", "aria-expanded", "aria-label"].forEach(attr => {
-            logoElement.removeAttribute(attr);
-        });
-        homePageLinkElement.removeAttribute("tabindex");
-    }
-}
-
-/**
- * Toggle the main menu dropdown.
+ * Set the open/closed state of the mobile navigation menu.
  *
- * @param {Event} event - The event object.
+ * @param {boolean} isOpen - Whether the mobile navigation menu should be visible.
  */
-function toggleMainMenuDropdown(event) {
-    // Only handle Enter, Space, or click events
-    if (event.type === "keydown" && !["Enter", " "].includes(event.key)) {
-        return;
-    }
-
-    // Prevent default only if element has role attribute (mobile menu button)
-    if (event.currentTarget.getAttribute("role")) {
-        event.preventDefault();
-    }
-
-    const navigationMenu = document.querySelector(".header nav ul");
-    const menuToggleButton = document.querySelector(".logo");
+function setMainMenuState(isOpen) {
+    const navigationMenu = document.getElementById("header-menu");
+    const menuToggleButton = document.getElementById("header-menu-toggle");
+    const navBackdrop = document.getElementById("nav-backdrop");
 
     if (!navigationMenu || !menuToggleButton) {
         return;
     }
 
-    const isShowing = navigationMenu.classList.toggle("js-menu-show");
-    menuToggleButton.setAttribute("aria-expanded", isShowing.toString());
+    navigationMenu.classList.toggle("js-menu-show", isOpen);
+    menuToggleButton.setAttribute("aria-expanded", isOpen.toString());
+    if (navBackdrop) {
+        navBackdrop.classList.toggle("is-visible", isOpen);
+    }
 }
 
 /**
- * Initialize the main menu handlers.
+ * Initialize the main menu handlers for responsive desktop and mobile navigation.
  */
 function initializeMainMenuHandlers() {
-    toggleAriaAttributesOnMainMenu();
-    window.addEventListener("resize", toggleAriaAttributesOnMainMenu, { passive: true });
+    const menuToggleButton = document.getElementById("header-menu-toggle");
+    const navigationMenu = document.getElementById("header-menu");
+    const navBackdrop = document.getElementById("nav-backdrop");
 
-    const logoElement = document.querySelector(".logo");
-    if (logoElement) {
-        logoElement.addEventListener("click", toggleMainMenuDropdown);
-        logoElement.addEventListener("keydown", toggleMainMenuDropdown);
+    if (menuToggleButton && navigationMenu) {
+        menuToggleButton.addEventListener("click", () => {
+            const isOpen = navigationMenu.classList.contains("js-menu-show");
+            setMainMenuState(!isOpen);
+        });
+
+        if (navBackdrop) {
+            navBackdrop.addEventListener("click", () => setMainMenuState(false));
+        }
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && navigationMenu.classList.contains("js-menu-show")) {
+                setMainMenuState(false);
+                menuToggleButton.focus();
+            }
+        });
+
+        const desktopMediaQuery = window.matchMedia("(min-width: 880px)");
+        const handleViewportChange = (event) => {
+            if (event.matches) {
+                setMainMenuState(false);
+            }
+        };
+        if (desktopMediaQuery.addEventListener) {
+            desktopMediaQuery.addEventListener("change", handleViewportChange);
+        } else if (desktopMediaQuery.addListener) {
+            desktopMediaQuery.addListener(handleViewportChange);
+        }
+    }
+}
+
+/**
+ * Mark the active link inside secondary page header navigation menus.
+ */
+function initializePageSubMenuCurrentState() {
+    const currentPath = window.location.pathname;
+    document.querySelectorAll(".page-header nav a[href]").forEach((link) => {
+        try {
+            const linkUrl = new URL(link.href, window.location.origin);
+            if (linkUrl.pathname === currentPath) {
+                link.setAttribute("aria-current", "page");
+            }
+        } catch (err) {
+            // Ignore malformed URLs.
+        }
+    });
+}
+
+/**
+ * Initialize persisted reader font scaling controls on entry pages.
+ */
+function initializeReaderPreferences() {
+    const storageKey = "miniflux_reader_font_scale";
+    const minScale = 0.85;
+    const maxScale = 1.45;
+    const step = 0.075;
+
+    const applyScale = (scale, persist) => {
+        const clamped = Math.min(maxScale, Math.max(minScale, Math.round(scale * 1000) / 1000));
+        document.documentElement.style.setProperty("--reader-font-scale", clamped.toString());
+        if (persist) {
+            try {
+                window.localStorage.setItem(storageKey, clamped.toString());
+            } catch (err) {
+                // Ignore storage quota or privacy-mode errors.
+            }
+        }
+        return clamped;
+    };
+
+    let currentScale = 1;
+    try {
+        const saved = parseFloat(window.localStorage.getItem(storageKey));
+        if (!Number.isNaN(saved) && saved >= minScale && saved <= maxScale) {
+            currentScale = applyScale(saved, false);
+        }
+    } catch (err) {
+        // Ignore storage errors.
     }
 
-    onClick(".header nav li", (event) => {
-        const linkElement = event.target.closest("a") || event.target.querySelector("a");
-        if (linkElement && !event.ctrlKey && !event.shiftKey && !event.metaKey) {
-            event.preventDefault();
-            window.location.href = linkElement.getAttribute("href");
+    document.querySelectorAll("button[data-reader-font-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const action = button.dataset.readerFontAction;
+            if (action === "increase") {
+                currentScale = applyScale(currentScale + step, true);
+            } else if (action === "decrease") {
+                currentScale = applyScale(currentScale - step, true);
+            } else {
+                currentScale = applyScale(1, true);
+            }
+        });
+    });
+}
+
+/**
+ * Provide a lightweight scroll fallback for the reading progress bar when
+ * CSS scroll-driven animations are not supported.
+ */
+function initializeReadingProgress() {
+    const progressBar = document.querySelector(".reading-progress-bar");
+    if (!progressBar) {
+        return;
+    }
+
+    if (window.CSS && CSS.supports("animation-timeline", "scroll()")) {
+        return;
+    }
+
+    let ticking = false;
+    const updateProgress = () => {
+        ticking = false;
+        const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = scrollHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollHeight)) : 0;
+        progressBar.style.setProperty("--scroll-progress", ratio.toString());
+    };
+
+    window.addEventListener("scroll", () => {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateProgress);
         }
-    }, true);
+    }, { passive: true });
+
+    updateProgress();
+}
+
+/**
+ * Add light-dismiss support for modal dialogs with closedby="any" on browsers
+ * that do not natively implement the closedby attribute.
+ */
+function initializeDialogLightDismissFallback() {
+    if (typeof HTMLDialogElement === "undefined" || "closedBy" in HTMLDialogElement.prototype) {
+        return;
+    }
+
+    const isOutsideDialog = (event, dialog) => {
+        const rect = dialog.getBoundingClientRect();
+        return event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom;
+    };
+
+    document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", (event) => {
+            pressedOutside = isOutsideDialog(event, dialog);
+        });
+        dialog.addEventListener("pointerup", (event) => {
+            if (pressedOutside && isOutsideDialog(event, dialog)) {
+                dialog.close();
+            }
+        });
+    });
 }
 
 /**
@@ -1310,6 +1416,10 @@ function initializeClickHandlers() {
 
 // Initialize application handlers
 initializeMainMenuHandlers();
+initializePageSubMenuCurrentState();
+initializeReaderPreferences();
+initializeReadingProgress();
+initializeDialogLightDismissFallback();
 initializeFormHandlers();
 initializeMediaPlayerHandlers();
 initializeWebAuthn();

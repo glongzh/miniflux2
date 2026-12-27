@@ -42,11 +42,97 @@
 {{ end }}
 
 {{ define "page_header"}}
+<div class="reading-progress" aria-hidden="true"><span class="reading-progress-bar"></span></div>
 <section class="entry" data-id="{{ .entry.ID }}" aria-labelledby="page-header-title">
     <header class="entry-header">
+        <div class="entry-meta" dir="auto">
+            <span class="entry-website">
+                {{ if ne .entry.Feed.Icon.IconID 0 }}
+                <img src="{{ routePath "/feed-icon/%s" .entry.Feed.Icon.ExternalIconID }}" width="16" height="16" loading="lazy" alt="">
+                {{ end }}
+                {{ if .user }}
+                <a href="{{ routePath "/feed/%d/entries" .entry.Feed.ID }}">{{ .entry.Feed.Title }}</a>
+                {{ else }}
+                <a href="{{ .entry.Feed.SiteURL }}">{{ .entry.Feed.Title }}</a>
+                {{ end }}
+            </span>
+            {{ if .entry.Author }}
+            <span class="entry-author">
+                {{ if isEmail .entry.Author }}
+                · <a href="mailto:{{ .entry.Author }}">{{ .entry.Author }}</a>
+                {{ else }}
+                · <em>{{ .entry.Author }}</em>
+                {{ end }}
+            </span>
+            {{ end }}
+            {{ if .user }}
+            <span class="category">
+                <a href="{{ routePath "/category/%d/entries" .entry.Feed.Category.ID }}">{{ .entry.Feed.Category.Title }}</a>
+            </span>
+            {{ end }}
+        </div>
         <h1 id="page-header-title" dir="auto" {{ with or .entry.Language .entry.Feed.Language }}lang="{{ . }}"{{ end }}>
             <a href="{{ .entry.URL | untrustedURL }}" {{ if $.user.OpenExternalLinksInNewTab }}target="_blank"{{ else }}rel="noopener"{{ end }}>{{ .entry.Title }}</a>
         </h1>
+        <div class="entry-date">
+            {{ if .user }}
+            <time datetime="{{ isodate .entry.Date }}" title="{{ isodate .entry.Date }}">{{ elapsed $.user.Timezone .entry.Date }}</time>
+            {{ else }}
+            <time datetime="{{ isodate .entry.Date }}" title="{{ isodate .entry.Date }}">{{ elapsed "UTC" .entry.Date }}</time>
+            {{ end }}
+            {{ if and .user.ShowReadingTime (gt .entry.ReadingTime 0) }}
+            &centerdot;
+            <span class="entry-reading-time">
+                {{ plural "entry.estimated_reading_time" .entry.ReadingTime .entry.ReadingTime }}
+            </span>
+            {{ end }}
+        </div>
+        <div class="entry-external-link">
+            <a
+                href="{{ .entry.URL | untrustedURL }}"
+                {{ if $.user.OpenExternalLinksInNewTab }}target="_blank"{{ else }}rel="noopener"{{ end }}
+                data-original-link="{{ $.user.MarkReadOnView }}">{{ .entry.URL }}</a>
+        </div>
+        {{ if .entry.Tags }}
+        <div class="entry-tags">
+            <span>{{ t "entry.tags.label" }}</span>
+            {{ $allTags := .entry.Tags }}
+            {{ $numTags := len $allTags }}
+            {{ $tagsLimit := 5 }}
+            {{ $numerOfAdditionalTags := subtract $numTags $tagsLimit }}
+
+            <ul class="entry-tags-list">
+                {{ range $i, $tagName := $allTags }}
+                    {{ if lt $i $tagsLimit }}
+                        {{ if $.user }}
+                            <li><a href="{{ routePath "/tags/%s/entries/all" (urlEncode $tagName) }}"><strong>{{ $tagName }}</strong></a></li>
+                        {{ else }}
+                            <li><strong>{{ $tagName }}</strong></li>
+                        {{ end }}
+                    {{ end }}
+                {{ end }}
+            </ul>
+
+            {{ if gt $numTags $tagsLimit }}
+                <details class="entry-additional-tags">
+                    <summary>
+                        {{ plural "entry.tags.more_tags_label" $numerOfAdditionalTags $numerOfAdditionalTags }}
+                    </summary>
+                    <ul class="entry-tags-list">
+                    {{ range $idx, $tagName := $allTags }}
+                        {{ if ge $idx $tagsLimit }}
+                            {{ if $.user }}
+                                <li><a href="{{ routePath "/tags/%s/entries/all" (urlEncode $tagName) }}"><strong>{{ $tagName }}</strong></a></li>
+                            {{ else }}
+                                <li><strong>{{ $tagName }}</strong></li>
+                            {{ end }}
+                        {{ end }}
+                    {{ end }}
+                    </ul>
+                </details>
+            {{ end }}
+        </div>
+        {{ end }}
         {{ if .user }}
         <div class="entry-actions">
             <ul>
@@ -135,94 +221,14 @@
                         >{{ icon "comment" }}<span class="icon-label">{{ t "entry.comments.label" }}</span></a>
                 </li>
                 {{ end }}
+                <li class="reader-font-controls" role="group" aria-label="Text size">
+                    <button type="button" data-reader-font-action="decrease" aria-label="Decrease text size">A−</button>
+                    <button type="button" data-reader-font-action="reset" aria-label="Reset text size">A</button>
+                    <button type="button" data-reader-font-action="increase" aria-label="Increase text size">A+</button>
+                </li>
             </ul>
         </div>
         {{ end }}
-        <div class="entry-meta" dir="auto">
-            <span class="entry-website">
-                {{ if ne .entry.Feed.Icon.IconID 0 }}
-                <img src="{{ routePath "/feed-icon/%s" .entry.Feed.Icon.ExternalIconID }}" width="16" height="16" loading="lazy" alt="{{ .entry.Feed.Title }}">
-                {{ end }}
-                {{ if .user }}
-                <a href="{{ routePath "/feed/%d/entries" .entry.Feed.ID }}">{{ .entry.Feed.Title }}</a>
-                {{ else }}
-                <a href="{{ .entry.Feed.SiteURL }}">{{ .entry.Feed.Title }}</a>
-                {{ end }}
-            </span>
-            {{ if .entry.Author }}
-            <span class="entry-author">
-                {{ if isEmail .entry.Author }}
-                - <a href="mailto:{{ .entry.Author }}">{{ .entry.Author }}</a>
-                {{ else }}
-                – <em>{{ .entry.Author }}</em>
-                {{ end }}
-            </span>
-            {{ end }}
-            {{ if .user }}
-            <span class="category">
-                <a href="{{ routePath "/category/%d/entries" .entry.Feed.Category.ID }}">{{ .entry.Feed.Category.Title }}</a>
-            </span>
-            {{ end }}
-        </div>
-        {{ if .entry.Tags }}
-        <div class="entry-tags">
-            {{ t "entry.tags.label" }}
-            {{ $allTags := .entry.Tags }}
-            {{ $numTags := len $allTags }}
-            {{ $tagsLimit := 5 }}
-            {{ $numerOfAdditionalTags := subtract $numTags $tagsLimit }}
-
-            <ul class="entry-tags-list">
-                {{ range $i, $tagName := $allTags }}
-                    {{ if lt $i $tagsLimit }}
-                        {{ if $.user }}
-                            <li><a href="{{ routePath "/tags/%s/entries/all" (urlEncode $tagName) }}"><strong>{{ $tagName }}</strong></a></li>
-                        {{ else }}
-                            <li><strong>{{ $tagName }}</strong></li>
-                        {{ end }}
-                    {{ end }}
-                {{ end }}
-            </ul>
-
-            {{ if gt $numTags $tagsLimit }}
-                <details class="entry-additional-tags">
-                    <summary>
-                        {{ plural "entry.tags.more_tags_label" $numerOfAdditionalTags $numerOfAdditionalTags }}
-                    </summary>
-                    <ul class="entry-tags-list">
-                    {{ range $idx, $tagName := $allTags }}
-                        {{ if ge $idx $tagsLimit }}
-                            {{ if $.user }}
-                                <li><a href="{{ routePath "/tags/%s/entries/all" (urlEncode $tagName) }}"><strong>{{ $tagName }}</strong></a></li>
-                            {{ else }}
-                                <li><strong>{{ $tagName }}</strong></li>
-                            {{ end }}
-                        {{ end }}
-                    {{ end }}
-                    </ul>
-                </details>
-            {{ end }}
-        </div>
-        {{ end }}
-        <div class="entry-external-link">
-            <a
-                href="{{ .entry.URL | untrustedURL }}"
-                {{ if $.user.OpenExternalLinksInNewTab }}target="_blank"{{ else }}rel="noopener"{{ end }}
-                data-original-link="{{ $.user.MarkReadOnView }}">{{ .entry.URL }}</span></a>
-        </div>
-        <div class="entry-date">
-            {{ if .user }}
-            <time datetime="{{ isodate .entry.Date }}" title="{{ isodate .entry.Date }}">{{ elapsed $.user.Timezone .entry.Date }}</time>
-            {{ else }}
-            <time datetime="{{ isodate .entry.Date }}" title="{{ isodate .entry.Date }}">{{ elapsed "UTC" .entry.Date }}</time>
-            {{ end }}
-            {{ if and .user.ShowReadingTime (gt .entry.ReadingTime 0) }}
-            &centerdot;
-            <span class="entry-reading-time">
-                {{ plural "entry.estimated_reading_time" .entry.ReadingTime .entry.ReadingTime }}
-            </span>
-            {{ end }}
-        </div>
     </header>
 </section>
 {{ end }}

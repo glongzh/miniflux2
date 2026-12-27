@@ -1,5 +1,6 @@
 :root {
-    --entry-content-font-weight: 300;
-    --entry-content-font-family: Georgia, 'Times New Roman', Times, serif;
+    --entry-content-font-weight: 400;
+    --entry-content-font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", serif;
+    --entry-content-heading-font-family: var(--entry-content-font-family);
     --entry-content-quote-font-family: var(--entry-content-font-family);
 }

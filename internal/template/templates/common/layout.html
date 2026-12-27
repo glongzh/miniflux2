@@ -9,6 +9,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="robots" content="noindex,nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="{{ if startsWith .theme "dark_" }}dark{{ else if startsWith .theme "light_" }}light{{ else }}light dark{{ end }}">
     <meta name="theme-color" content="{{ theme_color .theme "light" }}" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="{{ theme_color .theme "dark" }}" media="(prefers-color-scheme: dark)">
 
@@ -49,63 +50,86 @@
     {{ if .user }}
     <a class="skip-to-content-link" href="#main">{{ t "skip_to_content" }}</a>
     <header class="header">
-        <nav>
-            <div class="logo" data-toggle-button-label="{{ t "menu.title" }}">
-                <a aria-label="{{ t "menu.home_page" }}" href="{{ routePath (printf "/%s" .user.DefaultHomePage) }}">
-                    Mini<span>flux</span>
-                </a>
-                {{ icon "chevron-down"}}
+        <nav aria-label="{{ t "menu.title" }}">
+            <div class="header-bar">
+                <div class="logo">
+                    <a aria-label="{{ t "menu.home_page" }}" href="{{ routePath (printf "/%s" .user.DefaultHomePage) }}">
+                        Mini<span>flux</span>
+                    </a>
+                </div>
+                <div class="header-mobile-actions">
+                    <a class="header-icon-action" href="{{ routePath "/search" }}" aria-label="{{ t "menu.search" }}">
+                        {{ icon "search" }}
+                    </a>
+                    <a class="header-icon-action" href="{{ routePath "/subscribe" }}" aria-label="{{ t "menu.add_feed" }}">
+                        {{ icon "add-feed" }}
+                    </a>
+                    <button
+                        type="button"
+                        class="menu-toggle"
+                        id="header-menu-toggle"
+                        aria-controls="header-menu"
+                        aria-expanded="false"
+                        aria-label="{{ t "menu.title" }}"
+                    >
+                        <span class="icon-open-menu">{{ icon "menu" }}</span>
+                        <span class="icon-close-menu">{{ icon "close" }}</span>
+                        <span class="menu-toggle-label">{{ t "menu.title" }}</span>
+                    </button>
+                </div>
             </div>
             <ul id="header-menu">
                 <li {{ if eq .menu "unread" }}class="active"{{ end }} title="{{ t "tooltip.keyboard_shortcuts" "g u" }}">
                     <a href="{{ routePath "/unread" }}"
                         data-page="unread"
+                        {{ if eq .menu "unread" }}aria-current="page"{{ end }}
                         {{ if gt .countUnread 0 }}
                         aria-label="{{ t "menu.unread" }}, {{ plural "page.unread_entry_count" .countUnread .countUnread }}"
                         {{ end }}
                     >
-                        {{ icon "entries" }}{{ t "menu.unread" }}
+                        {{ icon "entries" }}<span>{{ t "menu.unread" }}</span>
                         {{ if gt .countUnread 0 }}
-                        <span class="unread-counter-wrapper" aria-hidden="true">(<span class="unread-counter">{{ .countUnread }}</span>)</span>
+                        <span class="unread-counter-wrapper" aria-hidden="true"><span class="unread-counter">{{ .countUnread }}</span></span>
                         {{ end }}
                     </a>
                 </li>
                 <li {{ if eq .menu "starred" }}class="active"{{ end }} title="{{ t "tooltip.keyboard_shortcuts" "g b" }}">
-                    <a href="{{ routePath "/starred" }}" data-page="starred">{{ icon "star" }}{{ t "menu.starred" }}</a>
+                    <a href="{{ routePath "/starred" }}" data-page="starred" {{ if eq .menu "starred" }}aria-current="page"{{ end }}>{{ icon "star" }}<span>{{ t "menu.starred" }}</span></a>
                 </li>
                 <li {{ if eq .menu "history" }}class="active"{{ end }} title="{{ t "tooltip.keyboard_shortcuts" "g h" }}">
-                    <a href="{{ routePath "/history" }}" data-page="history">{{ icon "history" }}{{ t "menu.history" }}</a>
+                    <a href="{{ routePath "/history" }}" data-page="history" {{ if eq .menu "history" }}aria-current="page"{{ end }}>{{ icon "history" }}<span>{{ t "menu.history" }}</span></a>
                 </li>
                 <li {{ if eq .menu "feeds" }}class="active"{{ end }} title="{{ t "tooltip.keyboard_shortcuts" "g f" }}">
-                    <a href="{{ routePath "/feeds" }}" data-page="feeds">{{ icon "feeds" }}{{ t "menu.feeds" }}
+                    <a href="{{ routePath "/feeds" }}" data-page="feeds" {{ if eq .menu "feeds" }}aria-current="page"{{ end }}>{{ icon "feeds" }}<span>{{ t "menu.feeds" }}</span>
                       {{ if gt .countErrorFeeds 0 }}
-                          <span class="error-feeds-counter-wrapper">(<span class="error-feeds-counter">{{ .countErrorFeeds }}</span>)</span>
+                          <span class="error-feeds-counter-wrapper"><span class="error-feeds-counter">{{ .countErrorFeeds }}</span></span>
                       {{ end }}
                     </a>
-                    <a href="{{ routePath "/subscribe" }}" title="{{ t "tooltip.keyboard_shortcuts" "+" }}" aria-label="{{ t "menu.add_feed" }}">
-                        (+)
+                    <a class="nav-add-feed" href="{{ routePath "/subscribe" }}" title="{{ t "tooltip.keyboard_shortcuts" "+" }}" aria-label="{{ t "menu.add_feed" }}">
+                        {{ icon "add-feed" }}
                     </a>
                 </li>
                 <li {{ if eq .menu "categories" }}class="active"{{ end }} title="{{ t "tooltip.keyboard_shortcuts" "g c" }}">
-                    <a href="{{ routePath "/categories" }}" data-page="categories">{{ icon "categories" }}{{ t "menu.categories" }}</a>
+                    <a href="{{ routePath "/categories" }}" data-page="categories" {{ if eq .menu "categories" }}aria-current="page"{{ end }}>{{ icon "categories" }}<span>{{ t "menu.categories" }}</span></a>
                 </li>
                 <li {{ if eq .menu "search" }}class="active"{{ end }} title="{{ t "tooltip.keyboard_shortcuts" "/" }}">
-                    <a href="{{ routePath "/search" }}" data-page="search">{{ icon "search" }}{{ t "menu.search" }}</a>
+                    <a href="{{ routePath "/search" }}" data-page="search" {{ if eq .menu "search" }}aria-current="page"{{ end }}>{{ icon "search" }}<span>{{ t "menu.search" }}</span></a>
                 </li>
                 <li {{ if eq .menu "settings" }}class="active"{{ end }} title="{{ t "tooltip.keyboard_shortcuts" "g s" }}">
-                    <a href="{{ routePath "/settings" }}" data-page="settings">{{ icon "settings" }}{{ t "menu.settings" }}</a>
+                    <a href="{{ routePath "/settings" }}" data-page="settings" {{ if eq .menu "settings" }}aria-current="page"{{ end }}>{{ icon "settings" }}<span>{{ t "menu.settings" }}</span></a>
                 </li>
                 {{ if not hasAuthProxy }}
                     <li>
                         <form action="{{ routePath "/logout" }}" method="post" class="logout-form">
                             <input type="hidden" name="csrf" value="{{ .csrf }}">
-                            <button type="submit" class="logout-button" title="{{ t "tooltip.logged_user" .user.Username }}">{{ icon "logout" }}{{ t "menu.logout" }}</button>
+                            <button type="submit" class="logout-button" title="{{ t "tooltip.logged_user" .user.Username }}">{{ icon "logout" }}<span>{{ t "menu.logout" }}</span></button>
                         </form>
                     </li>
                 {{ end }}
             </ul>
         </nav>
     </header>
+    <div class="nav-backdrop" id="nav-backdrop" aria-hidden="true"></div>
     {{ end }}
     {{ if .flashSuccessMessage }}
         <div role="alert" class="flash-message alert alert-success">{{ .flashSuccessMessage }}</div>
@@ -119,60 +143,74 @@
     <main id="main">
         {{template "content" .}}
     </main>
-    <dialog id="keyboard-shortcuts-modal" closedby="any">
-        <form method="dialog">
-            <button class="btn-close-modal" aria-label="Close" autofocus>x</button>
-        </form>
-        <h3 tabindex="-1" id="dialog-title">{{ t "page.keyboard_shortcuts.title" }}</h3>
+    <dialog id="keyboard-shortcuts-modal" closedby="any" aria-labelledby="dialog-title">
+        <div class="dialog-header">
+            <h2 tabindex="-1" id="dialog-title">{{ t "page.keyboard_shortcuts.title" }}</h2>
+            <form method="dialog">
+                <button class="btn-close-modal" aria-label="Close" autofocus>{{ icon "close" }}</button>
+            </form>
+        </div>
 
         <div class="keyboard-shortcuts">
-            <p>{{ t "page.keyboard_shortcuts.subtitle.sections" }}</p>
-            <ul>
-                <li>{{ t "page.keyboard_shortcuts.go_to_unread" }} = <strong>g + u</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_starred" }} = <strong>g + b</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_history" }} = <strong>g + h</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_feeds" }} = <strong>g + f</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_categories" }} = <strong>g + c</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_settings" }} = <strong>g + s</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.show_keyboard_shortcuts" }} = <strong>?</strong></li>
-                <li>{{ t "menu.add_feed" }} = <strong>+</strong></li>
-            </ul>
+            <div class="shortcut-group">
+                <p>{{ t "page.keyboard_shortcuts.subtitle.sections" }}</p>
+                <ul>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_unread" }}</span><span><kbd>g</kbd> + <kbd>u</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_starred" }}</span><span><kbd>g</kbd> + <kbd>b</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_history" }}</span><span><kbd>g</kbd> + <kbd>h</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_feeds" }}</span><span><kbd>g</kbd> + <kbd>f</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_categories" }}</span><span><kbd>g</kbd> + <kbd>c</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_settings" }}</span><span><kbd>g</kbd> + <kbd>s</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.show_keyboard_shortcuts" }}</span><span><kbd>?</kbd></span></li>
+                    <li><span>{{ t "menu.add_feed" }}</span><span><kbd>+</kbd></span></li>
+                </ul>
+            </div>
 
-            <p>{{ t "page.keyboard_shortcuts.subtitle.items" }}</p>
-            <ul>
-                <li>{{ t "page.keyboard_shortcuts.go_to_previous_item" }} = <strong>p</strong>, <strong>k</strong>, <strong>&#x23F4;</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_next_item" }} = <strong>n</strong>, <strong>j</strong>, <strong>&#x23F5;</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_feed" }} = <strong>F</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_top_item" }} = <strong>g + g</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_bottom_item" }} = <strong>G</strong></li>
-            </ul>
+            <div class="shortcut-group">
+                <p>{{ t "page.keyboard_shortcuts.subtitle.items" }}</p>
+                <ul>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_previous_item" }}</span><span><kbd>p</kbd> <kbd>k</kbd> <kbd>&#x23F4;</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_next_item" }}</span><span><kbd>n</kbd> <kbd>j</kbd> <kbd>&#x23F5;</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_feed" }}</span><span><kbd>F</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_top_item" }}</span><span><kbd>g</kbd> + <kbd>g</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_bottom_item" }}</span><span><kbd>G</kbd></span></li>
+                </ul>
 
-            <p>{{ t "page.keyboard_shortcuts.subtitle.pages" }}</p>
-            <ul>
-                <li>{{ t "page.keyboard_shortcuts.go_to_previous_page" }} = <strong>h</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_next_page" }} = <strong>l</strong></li>
-            </ul>
+                <p>{{ t "page.keyboard_shortcuts.subtitle.pages" }}</p>
+                <ul>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_previous_page" }}</span><span><kbd>h</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_next_page" }}</span><span><kbd>l</kbd></span></li>
+                </ul>
+            </div>
 
-            <p>{{ t "page.keyboard_shortcuts.subtitle.actions" }}</p>
-            <ul>
-                <li>{{ t "page.keyboard_shortcuts.open_item" }} = <strong>o</strong>, <strong>Enter</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.open_original" }} = <strong>v</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.open_original_same_window" }} = <strong>V</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.open_comments" }} = <strong>c</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.open_comments_same_window" }} = <strong>C</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.toggle_read_status_next" }} = <strong>m</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.toggle_read_status_prev" }} = <strong>M</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.mark_page_as_read" }} = <strong>A</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.download_content" }} = <strong>d</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.toggle_star_status" }} = <strong>f</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.save_article" }} = <strong>s</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.toggle_entry_attachments" }} = <strong>a</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.scroll_item_to_top" }} = <strong>z + t</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.refresh_all_feeds" }} = <strong>R</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.remove_feed" }} = <strong>#</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.go_to_search" }} = <strong>/</strong></li>
-                <li>{{ t "page.keyboard_shortcuts.close_modal" }} = <strong>Esc</strong></li>
-            </ul>
+            <div class="shortcut-group">
+                <p>{{ t "page.keyboard_shortcuts.subtitle.actions" }}</p>
+                <ul>
+                    <li><span>{{ t "page.keyboard_shortcuts.open_item" }}</span><span><kbd>o</kbd> <kbd>Enter</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.open_original" }}</span><span><kbd>v</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.open_original_same_window" }}</span><span><kbd>V</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.open_comments" }}</span><span><kbd>c</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.open_comments_same_window" }}</span><span><kbd>C</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.toggle_read_status_next" }}</span><span><kbd>m</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.toggle_read_status_prev" }}</span><span><kbd>M</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.mark_page_as_read" }}</span><span><kbd>A</kbd></span></li>
+                </ul>
+            </div>
+
+            <div class="shortcut-group">
+                <p>{{ t "page.keyboard_shortcuts.subtitle.actions" }}</p>
+                <ul>
+                    <li><span>{{ t "page.keyboard_shortcuts.download_content" }}</span><span><kbd>d</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.toggle_star_status" }}</span><span><kbd>f</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.save_article" }}</span><span><kbd>s</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.toggle_entry_attachments" }}</span><span><kbd>a</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.scroll_item_to_top" }}</span><span><kbd>z</kbd> + <kbd>t</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.refresh_all_feeds" }}</span><span><kbd>R</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.remove_feed" }}</span><span><kbd>#</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.go_to_search" }}</span><span><kbd>/</kbd></span></li>
+                    <li><span>{{ t "page.keyboard_shortcuts.close_modal" }}</span><span><kbd>Esc</kbd></span></li>
+                </ul>
+            </div>
         </div>
     </dialog>
 

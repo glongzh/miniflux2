@@ -80,13 +80,17 @@
     </template>
 
     {{ if .webAuthnCerts}}
+    <div class="table-wrapper" tabindex="0" role="region" aria-label="{{ t "page.settings.webauthn.passkeys" }}">
     <table>
+        <thead>
         <tr>
-            <th>{{ t "page.settings.webauthn.passkey_name" }}</th>
-            <th>{{ t "page.settings.webauthn.added_on" }}</th>
-            <th>{{ t "page.settings.webauthn.last_seen_on" }}</th>
-            <th>{{ t "page.settings.webauthn.actions" }}</th>
+            <th scope="col">{{ t "page.settings.webauthn.passkey_name" }}</th>
+            <th scope="col">{{ t "page.settings.webauthn.added_on" }}</th>
+            <th scope="col">{{ t "page.settings.webauthn.last_seen_on" }}</th>
+            <th scope="col">{{ t "page.settings.webauthn.actions" }}</th>
         </tr>
+        </thead>
+        <tbody>
         {{ range .webAuthnCerts }}
         <tr>
             <td>
@@ -109,7 +113,9 @@
             </td>
         </tr>
         {{ end }}
+        </tbody>
     </table>
+    </div>
     {{ end }}
 
     <div class="buttons">

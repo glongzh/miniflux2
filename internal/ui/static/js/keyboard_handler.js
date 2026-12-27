@@ -45,8 +45,10 @@ class KeyboardHandler {
     }
 
     isEventIgnored(event, key) {
-        return event.target.tagName === "INPUT" ||
+        return event.isComposing ||
+            event.target.tagName === "INPUT" ||
             event.target.tagName === "TEXTAREA" ||
+            event.target.tagName === "SELECT" ||
             (this.queue.length < 1 && !this.triggers.has(key));
     }
 

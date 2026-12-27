@@ -1,16 +1,69 @@
 {{ define "base" }}
 <!DOCTYPE html>
-<html>
+<html lang="{{ replace .language "_" "-" }}">
     <head>
         <meta charset="utf-8">
         <title>{{ t "page.offline.title" }} - Miniflux</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="color-scheme" content="dark light">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+        <meta name="color-scheme" content="light dark">
         <meta name="theme-color" content="{{ theme_color .theme "light" }}" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="{{ theme_color .theme "dark" }}" media="(prefers-color-scheme: dark)">
+        <style nonce="{{ .cspNonce }}">
+            :root {
+                --bg: #FAF3E0;
+                --card: #FFFDF7;
+                --border: #C8B6A6;
+                --text: #453C38;
+                --accent: #453C38;
+                --accent-text: #FAF3E0;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #241F1D;
+                    --card: #2F2825;
+                    --border: #5C5049;
+                    --text: #FAF3E0;
+                    --accent: #F1DEC9;
+                    --accent-text: #241F1D;
+                }
+            }
+            body {
+                margin: 0;
+                min-block-size: 100dvh;
+                display: grid;
+                place-items: center;
+                padding: 1.5rem;
+                background: var(--bg);
+                color: var(--text);
+                font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+                line-height: 1.6;
+            }
+            main {
+                max-inline-size: 26rem;
+                inline-size: 100%;
+                padding: 2rem;
+                border-radius: 16px;
+                background: var(--card);
+                border: 1px solid var(--border);
+                text-align: center;
+            }
+            a {
+                display: inline-block;
+                margin-block-start: 1rem;
+                padding: 0.6rem 1.25rem;
+                border-radius: 9999px;
+                background: var(--accent);
+                color: var(--accent-text);
+                text-decoration: none;
+                font-weight: 600;
+            }
+        </style>
     </head>
     <body>
-        <p>{{ t "page.offline.message" }} - <a href="{{ routePath "/unread" }}">{{ t "page.offline.refresh_page" }}</a>.</p>
+        <main>
+            <p>{{ t "page.offline.message" }}</p>
+            <a href="{{ routePath "/unread" }}">{{ t "page.offline.refresh_page" }}</a>
+        </main>
     </body>
 </html>
-{{end}}
+{{ end }}

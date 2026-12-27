@@ -11,13 +11,17 @@
 {{ if eq (len .users) 1 }}
     <p role="alert" class="alert">{{ t "alert.no_user" }}</p>
 {{ else }}
+    <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="page-header-title">
     <table>
+        <thead>
         <tr>
-            <th class="column-20">{{ t "page.users.username" }}</th>
-            <th>{{ t "page.users.is_admin" }}</th>
-            <th>{{ t "page.users.last_login" }}</th>
-            <th>{{ t "page.users.actions" }}</th>
+            <th scope="col" class="column-20">{{ t "page.users.username" }}</th>
+            <th scope="col">{{ t "page.users.is_admin" }}</th>
+            <th scope="col">{{ t "page.users.last_login" }}</th>
+            <th scope="col">{{ t "page.users.actions" }}</th>
         </tr>
+        </thead>
+        <tbody>
         {{ range .users }}
             {{ if ne .ID $.user.ID }}
             <tr>
@@ -43,8 +47,9 @@
             </tr>
             {{ end }}
         {{ end }}
+        </tbody>
     </table>
-    <br>
+    </div>
 {{ end }}
 
 <p>

@@ -17,13 +17,15 @@
 
 {{ if .apiKeys }}
 {{ range .apiKeys }}
+    <div class="table-wrapper" tabindex="0" role="region" aria-label="{{ .Description }}">
     <table>
+    <tbody>
     <tr>
-        <th class="column-25">{{ t "page.api_keys.table.description" }}</th>
+        <th scope="row" class="column-25">{{ t "page.api_keys.table.description" }}</th>
         <td>{{ .Description }}</td>
     </tr>
     <tr>
-        <th>{{ t "page.api_keys.table.last_used_at" }}</th>
+        <th scope="row">{{ t "page.api_keys.table.last_used_at" }}</th>
         <td>
             {{ if .LastUsedAt }}
                 <time datetime="{{ isodate .LastUsedAt }}" title="{{ isodate .LastUsedAt }}">{{ elapsed $.user.Timezone .LastUsedAt }}</time>
@@ -33,13 +35,13 @@
         </td>
     </tr>
     <tr>
-        <th>{{ t "page.api_keys.table.created_at" }}</th>
+        <th scope="row">{{ t "page.api_keys.table.created_at" }}</th>
         <td>
             <time datetime="{{ isodate .CreatedAt }}" title="{{ isodate .CreatedAt }}">{{ elapsed $.user.Timezone .CreatedAt }}</time>
         </td>
     </tr>
     <tr>
-        <th>{{ t "page.api_keys.table.actions" }}</th>
+        <th scope="row">{{ t "page.api_keys.table.actions" }}</th>
         <td>
             <a href="#"
                 data-confirm="true"
@@ -50,8 +52,9 @@
                 data-url="{{ routePath "/keys/%d/delete" .ID }}">{{ t "action.remove" }}</a>
         </td>
     </tr>
+    </tbody>
     </table>
-    <br>
+    </div>
 {{ end }}
 {{ end }}
 

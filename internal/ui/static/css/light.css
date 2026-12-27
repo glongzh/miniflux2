@@ -1,117 +1,189 @@
 :root {
-    --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    --body-color: #333;
-    --body-background: #fff;
-    --hr-border-color: #ccc;
-    --title-color: #333;
-    --link-color: #3366CC;
-    --link-focus-color: red;
-    --link-hover-color: #333;
-    --link-visited-color: purple;
+    /* Tier 1: Warm Editorial Palette */
+    --palette-cream: #FAF3E0;
+    --palette-sand: #F1DEC9;
+    --palette-taupe: #C8B6A6;
+    --palette-umber: #8D7B68;
+    --palette-espresso: #453C38;
 
-    --header-list-border-color: #ddd;
-    --header-link-color: #444;
-    --header-link-focus-color: #888;
-    --header-link-hover-color: #888;
-    --header-active-link-color: #444;
+    /* Typography stacks */
+    --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-serif-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-    --page-header-title-color: #333;
-    --page-header-title-border-color: #333;
+    /* Tier 2: Semantic Surface & Text Tokens (Light - Warm Parchment) */
+    --surface-canvas: #FAF3E0;
+    --surface-card: #FFFDF7;
+    --surface-elevated: #F1DEC9;
+    --surface-subtle: #F5EBD6;
+    --surface-hover: #F1DEC9;
+    --surface-glass: rgba(250, 243, 224, 0.88);
+    --surface-code: #F1DEC9;
+    --surface-kbd: #FAF3E0;
 
-    --logo-color: #000;
-    --logo-hover-color-span: #000;
+    --text-primary: #453C38;
+    --text-strong: #2E2724;
+    --text-secondary: #65564A;
+    --text-muted: #766556;
+    --text-accent: #6B5744;
+    --text-on-accent: #FAF3E0;
 
-    --table-border-color: #ddd;
-    --table-th-background: #fcfcfc;
-    --table-th-color: #333;
-    --table-tr-hover-background-color: #f9f9f9;
-    --table-tr-hover-color: #333;
+    --border-subtle: #DFD0BE;
+    --border-default: #C8B6A6;
+    --border-strong: #8D7B68;
 
-    --button-primary-border-color: #3079ed;
-    --button-primary-background: #4d90fe;
-    --button-primary-color: #fff;
-    --button-primary-focus-border-color: #2f5bb7;
-    --button-primary-focus-background: #357ae8;
+    --accent-primary: #453C38;
+    --accent-primary-hover: #2E2724;
+    --accent-warm: #8D7B68;
+    --accent-control: #6B5744;
+    --focus-ring: #6B5744;
+    --selection-bg: #F1DEC9;
+    --selection-color: #2E2724;
 
-    --input-border: 1px solid #ccc;
-    --input-background: #fff;
-    --input-color: #333;
-    --input-placeholder-color: #d0d0d0;
+    /* Scrollbars (contrast >= 3:1 between thumb and track) */
+    --scrollbar-track: #F1DEC9;
+    --scrollbar-thumb: #8D7B68;
 
-    --input-focus-color: #000;
-    --input-focus-border-color: rgba(82, 168, 236, 0.8);
-    --input-focus-box-shadow: 0 0 8px rgba(82, 168, 236, 0.6);
+    /* Semantic Status Colors (harmonized warm tones, WCAG AA) */
+    --status-danger: #9E4735;
+    --status-danger-hover: #813728;
+    --status-danger-bg: #F9EAE4;
+    --status-danger-border: #D99B8C;
 
-    --alert-color: #c09853;
-    --alert-background-color: #fcf8e3;
-    --alert-border-color: #fbeed5;
+    --status-success: #466645;
+    --status-success-bg: #EAF1E6;
+    --status-success-border: #A8BEA6;
 
-    --alert-success-color: #468847;
-    --alert-success-background-color: #dff0d8;
-    --alert-success-border-color: #d6e9c6;
+    --status-info: #5E4E42;
+    --status-info-bg: #F1DEC9;
+    --status-info-border: #C8B6A6;
 
-    --alert-error-color: #b94a48;
-    --alert-error-background-color: #f2dede;
-    --alert-error-border-color: #eed3d7;
+    --status-warn: #6B5228;
+    --status-warn-bg: #F6E9CE;
+    --status-warn-border: #D5BA86;
 
-    --alert-info-color: #3a87ad;
-    --alert-info-background-color: #d9edf7;
-    --alert-info-border-color: #bce8f1;
+    /* Elevation shadows tinted with warm espresso */
+    --shadow-xs: 0 1px 2px rgba(69, 60, 56, 0.06);
+    --shadow-sm: 0 2px 8px rgba(69, 60, 56, 0.07), 0 1px 2px rgba(69, 60, 56, 0.05);
+    --shadow-md: 0 8px 24px rgba(69, 60, 56, 0.09), 0 2px 6px rgba(69, 60, 56, 0.05);
+    --shadow-lg: 0 20px 48px rgba(69, 60, 56, 0.16), 0 4px 12px rgba(69, 60, 56, 0.08);
+    --backdrop-color: rgba(46, 39, 36, 0.45);
 
-    --panel-background: #fcfcfc;
-    --panel-border-color: #ddd;
-    --panel-color: #333;
+    /* Backward-compatible Miniflux custom property aliases */
+    --body-color: var(--text-primary);
+    --body-background: var(--surface-canvas);
+    --hr-border-color: var(--border-default);
+    --title-color: var(--text-strong);
+    --link-color: var(--text-accent);
+    --link-focus-color: var(--text-strong);
+    --link-hover-color: var(--text-strong);
+    --link-visited-color: #6E515E;
 
-    --pagination-link-color: #333;
-    --pagination-border-color: #ddd;
+    --header-list-border-color: var(--border-subtle);
+    --header-link-color: var(--text-primary);
+    --header-link-focus-color: var(--text-strong);
+    --header-link-hover-color: var(--text-strong);
+    --header-active-link-color: var(--text-strong);
 
-    --category-color: #333;
-    --category-background-color: #fffcd7;
-    --category-border-color: #d5d458;
-    --category-link-color: #000;
-    --category-link-hover-color: #000;
+    --page-header-title-color: var(--text-strong);
+    --page-header-title-border-color: var(--border-default);
 
-    --item-border-color: #ddd;
-    --item-padding: 5px;
+    --logo-color: var(--text-strong);
+    --logo-accent-color: var(--accent-warm);
+    --logo-hover-color-span: var(--text-strong);
+
+    --table-border-color: var(--border-subtle);
+    --table-th-background: var(--surface-elevated);
+    --table-th-color: var(--text-strong);
+    --table-tr-hover-background-color: var(--surface-subtle);
+    --table-tr-hover-color: var(--text-strong);
+
+    --button-primary-border-color: var(--accent-primary);
+    --button-primary-background: var(--accent-primary);
+    --button-primary-color: var(--text-on-accent);
+    --button-primary-focus-border-color: var(--accent-primary-hover);
+    --button-primary-focus-background: var(--accent-primary-hover);
+
+    --input-border: 1px solid var(--border-strong);
+    --input-background: var(--surface-card);
+    --input-color: var(--text-primary);
+    --input-placeholder-color: var(--text-muted);
+
+    --input-focus-color: var(--text-strong);
+    --input-focus-border-color: var(--accent-primary);
+    --input-focus-box-shadow: 0 0 0 3px rgba(141, 123, 104, 0.28);
+
+    --alert-color: var(--status-warn);
+    --alert-background-color: var(--status-warn-bg);
+    --alert-border-color: var(--status-warn-border);
+
+    --alert-success-color: var(--status-success);
+    --alert-success-background-color: var(--status-success-bg);
+    --alert-success-border-color: var(--status-success-border);
+
+    --alert-error-color: var(--status-danger);
+    --alert-error-background-color: var(--status-danger-bg);
+    --alert-error-border-color: var(--status-danger-border);
+
+    --alert-info-color: var(--status-info);
+    --alert-info-background-color: var(--status-info-bg);
+    --alert-info-border-color: var(--status-info-border);
+
+    --panel-background: var(--surface-card);
+    --panel-border-color: var(--border-subtle);
+    --panel-color: var(--text-primary);
+
+    --pagination-link-color: var(--text-primary);
+    --pagination-border-color: var(--border-default);
+
+    --category-color: var(--text-primary);
+    --category-background-color: var(--surface-elevated);
+    --category-border-color: var(--border-default);
+    --category-link-color: var(--text-primary);
+    --category-link-hover-color: var(--text-strong);
+
+    --item-border-color: var(--border-subtle);
+    --item-padding: 1rem 1.25rem;
     --item-title-link-font-weight: 600;
 
-    --item-status-read-title-link-color: #777;
-    --item-status-read-title-focus-color: #777;
+    --item-status-read-title-link-color: var(--text-secondary);
+    --item-status-read-title-focus-color: var(--text-primary);
 
-    --item-meta-focus-color: #777;
-    --item-meta-li-color: #aaa;
+    --item-meta-focus-color: var(--text-secondary);
+    --item-meta-li-color: var(--border-default);
 
-    --current-item-border-width: 3px;
-    --current-item-border-color: #bce;
-    --current-item-box-shadow: none;
+    --current-item-border-width: 1px;
+    --current-item-border-color: var(--accent-warm);
+    --current-item-box-shadow: 0 0 0 2px rgba(141, 123, 104, 0.32), var(--shadow-sm);
 
-    --entry-header-border-color: #ddd;
-    --entry-header-title-link-color: #333;
-    --entry-content-color: #555;
-    --entry-content-code-color: #333;
-    --entry-content-code-background: #f0f0f0;
-    --entry-content-code-border-color: #ddd;
-    --entry-content-quote-color: #666;
-    --entry-content-abbr-border-color: #999;
-    --entry-content-aside-border-color: #D3D3D3;
-    --entry-enclosure-border-color: #333;
+    --entry-header-border-color: var(--border-subtle);
+    --entry-header-title-link-color: var(--text-strong);
+    --entry-content-color: var(--text-primary);
+    --entry-content-code-color: var(--text-strong);
+    --entry-content-code-background: var(--surface-code);
+    --entry-content-code-border-color: var(--border-default);
+    --entry-content-quote-color: var(--text-secondary);
+    --entry-content-abbr-border-color: var(--accent-warm);
+    --entry-content-aside-border-color: var(--border-default);
+    --entry-enclosure-border-color: var(--border-default);
 
-    --parsing-error-color: #333;
-    --feed-parsing-error-background-color: #fcf8e3;
+    --parsing-error-color: var(--status-danger);
+    --feed-parsing-error-background-color: var(--status-danger-bg);
     --feed-parsing-error-border-style: solid;
-    --feed-parsing-error-border-color: #f9e883;
+    --feed-parsing-error-border-color: var(--status-danger-border);
 
-    --feed-has-unread-background-color: #dfd;
+    --feed-has-unread-background-color: var(--surface-card);
     --feed-has-unread-border-style: solid;
-    --feed-has-unread-border-color: #bee6bc;
+    --feed-has-unread-border-color: var(--border-default);
 
-    --category-has-unread-background-color: #dfd;
+    --category-has-unread-background-color: var(--surface-card);
     --category-has-unread-border-style: solid;
-    --category-has-unread-border-color: #bee6bc;
+    --category-has-unread-border-color: var(--border-default);
 
-    --keyboard-shortcuts-li-color: #333;
-
-    --counter-color: #666;
+    --keyboard-shortcuts-li-color: var(--text-primary);
+    --counter-color: var(--text-secondary);
+    --toast-bg: #453C38;
+    --toast-color: #FAF3E0;
 }
 
 html {

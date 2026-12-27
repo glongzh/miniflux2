@@ -8,13 +8,17 @@
 {{ end }}
 
 {{ define "content"}}
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="page-header-title">
 <table>
+    <thead>
     <tr>
-        <th>{{ t "page.sessions.table.date" }}</th>
-        <th>{{ t "page.sessions.table.ip" }}</th>
-        <th>{{ t "page.sessions.table.user_agent" }}</th>
-        <th>{{ t "page.sessions.table.actions" }}</th>
+        <th scope="col">{{ t "page.sessions.table.date" }}</th>
+        <th scope="col">{{ t "page.sessions.table.ip" }}</th>
+        <th scope="col">{{ t "page.sessions.table.user_agent" }}</th>
+        <th scope="col">{{ t "page.sessions.table.actions" }}</th>
     </tr>
+    </thead>
+    <tbody>
     {{ range .sessions }}
     <tr {{ if eq .ID $.currentSessionID }}class="row-highlighted"{{ end }}>
         <td class="column-20" title="{{ isodate .CreatedAt }}">{{ elapsed $.user.Timezone .CreatedAt }}</td>
@@ -35,6 +39,8 @@
         </td>
     </tr>
     {{ end }}
+    </tbody>
 </table>
+</div>
 
 {{ end }}
